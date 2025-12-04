@@ -1,0 +1,125 @@
+<header class="nav">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div id="flash-container">
+      {% for category, message in messages %}
+        <div class="flash flash-{{ category }}">{{ message }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+  <div class="left-links">
+    <a href="/" class="brand">Lockify</a>
+    {% if session.username %}
+      <a href="/encryptor">Encrypt Decrypt File</a>
+      <a href="/history">History File</a>
+      <a href="/shared">Shared File</a>
+    {% endif %}
+    <a href="/security">Password Strength Test</a>
+
+  </div>
+
+  <nav class="right-links">
+    <span id="gmt-clock" style="color:#9ca3af; font-weight:600;"></span>
+
+    {% if session.username %}
+      <span class="user-text">Hi, {{ session.username }}</span>
+      <a href="/logout" class="nav-btn nav-logout">Logout</a>
+    {% else %}
+      <a href="/login" class="nav-btn">Login</a>
+      <a href="/register" class="nav-btn">Register</a>
+    {% endif %}
+  </nav>
+</header>
+<style>
+    .nav {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  background:rgba(255,255,255,0.03);
+  padding:14px 20px;
+  border-radius:12px;
+  border:1px solid rgba(255,255,255,0.04);
+  margin-bottom:28px;
+  box-shadow:0 8px 22px rgba(0,0,0,0.45);
+}
+
+.left-links, .right-links {
+  display:flex;
+  align-items:center;
+  gap:20px;
+}
+
+.brand {
+  color:#e6eef8;
+  text-decoration:none;
+  font-weight:700;
+  font-size:18px;
+}
+
+.left-links a,
+.right-links a {
+  color:var(--muted);
+  text-decoration:none;
+  font-weight:600;
+  transition:0.2s;
+}
+
+.left-links a:hover,
+.right-links a:hover {
+  color:#e6eef8;
+}
+
+.user-text {
+  color:var(--muted);
+  font-weight:600;
+}
+
+.nav-logout {
+  color:#ff6b6b !important;
+  font-weight:700;
+}
+
+.nav-logout:hover {
+  color:#ff8787 !important;
+}
+
+#flash-container {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 2000;
+}
+
+.flash {
+  padding: 12px 18px;
+  border-radius: 8px;
+  margin-top: 10px;
+  animation: fadein 0.4s ease, fadeout 0.4s ease 3s forwards;
+  font-weight: 600;
+  color: #fff;
+}
+
+.flash-success { background: #4ade80; }
+.flash-error { background: #ef4444; }
+
+@keyframes fadein {
+  from { opacity: 0; transform: translateY(-10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeout {
+  to { opacity: 0; transform: translateY(-10px); }
+}
+
+</style>
+<script>
+function updateGMTClock() {
+  const now = new Date();
+  const gmtTime = now.toUTCString().replace("GMT", "").trim(); 
+  document.getElementById("gmt-clock").textContent = gmtTime + " GMT";
+}
+
+updateGMTClock();
+setInterval(updateGMTClock, 1000);
+</script>

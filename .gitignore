@@ -1,0 +1,122 @@
+# # ========================================
+# # Python / Flask
+# # ========================================
+# __pycache__/
+# *.pyc
+# *.pyo
+# *.pyd
+# *.pdb
+# *.egg-info/
+# instance/
+# .env
+# venv/
+# .env.*
+# *.sqlite3
+# *.db
+
+# # Flask session / cache
+# .flask_session/
+# .cache/
+# .mypy_cache/
+# .pytest_cache/
+
+# # ========================================
+# # Node.js / NPM
+# # ========================================
+# node_modules/
+# npm-debug.log*
+# yarn-debug.log*
+# yarn-error.log*
+# pnpm-debug.log*
+
+# # Vite build output
+# dist/
+# build/
+# *.log
+
+# # Lock files
+# package-lock.json
+# pnpm-lock.yaml
+# yarn.lock
+
+# # ========================================
+# # Electron
+# # ========================================
+# # Do NOT upload electron binaries to GitHub
+# electron/dist/
+# electron/out/
+# *.asar
+# *.exe
+# *.dll
+# *.dmg
+# *.app
+# *.snap
+
+# # Additional safety for electron.exe (201MB issue)
+# **/electron.exe
+# **/dist/electron.exe
+# **/electron/dist/electron.exe
+
+# # ========================================
+# # VSCode / IDE
+# # ========================================
+# .vscode/
+# .idea/
+# *.swp
+
+# # ========================================
+# # OS-specific
+# # ========================================
+# Thumbs.db
+# .DS_Store
+# *.tmp
+# *.bak
+
+# # ========================================
+# # Optional: Ignore all build outputs
+# # ========================================
+# /build/
+# /release/
+# /output/
+
+# # ========================================
+# # Secret files
+# # ========================================
+# *.pem
+# *.key
+# *.crt
+# secret.json
+
+# Node
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-store/
+
+# Python 
+__pycache__/
+*.pyc
+.venv/
+*.pyo
+*.pyd
+
+# Flask
+instance/
+*.db
+
+# Environment & keys
+.env
+.env.*
+
+# VSCode
+.vscode/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Build artifacts
+dist/
+build/
+

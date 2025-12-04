@@ -1,0 +1,207 @@
+{% include 'navbar.html' %}
+
+<style>
+  :root {
+    --bg: #071026;
+    --card: rgba(255, 255, 255, 0.03);
+    --accent1: #7c3aed;
+    --muted: #9aa4b2;
+  }
+
+  body {
+    background: linear-gradient(180deg, #071026, #0b1220);
+    color: #e6eef8;
+    margin: 0;
+    font-family: Arial;
+    padding: 28px;
+  }
+
+  .login-box {
+    max-width: 380px;
+    margin: 80px auto;
+    background: var(--card);
+    border-radius: 12px;
+    padding: 32px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+  }
+
+  .login-box h2 {
+    text-align: center;
+    margin: 0 0 22px;
+    font-weight: 600;
+  }
+
+  .login-alert {
+    color: #ef4444;
+    text-align: center;
+    margin-bottom: 16px;
+    font-size: 14px;
+  }
+
+  .login-input {
+    width: 100%;
+    padding: 12px;
+    /* margin-top: 14px; */
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    background: rgba(255, 255, 255, 0.02);
+    color: #e6eef8;
+
+    height: 42px; /* FIXED HEIGHT */
+    box-sizing: border-box;
+  }
+
+  #usernameField {
+    margin-bottom: 14px;
+  }
+
+  .login-input::placeholder {
+    color: var(--muted);
+  }
+
+  .login-btn {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 10px;
+    margin-top: 20px;
+    cursor: pointer;
+    font-weight: bold;
+    background: linear-gradient(90deg, var(--accent1), #4f46e5);
+    color: white;
+  }
+
+  .login-btn:hover {
+    filter: brightness(1.12);
+  }
+
+  .hint {
+    margin-top: 16px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  .hint a {
+    color: var(--accent1);
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  .password-wrap {
+    position: relative;
+    width: 100%;
+    display: flex;
+    align-items: center;
+  }
+
+  .password-wrap input {
+    flex: 1;
+    padding-right: 42px;
+  }
+
+  .password-toggle-btn {
+    position: absolute;
+    top: 50%;
+    right: 12px;
+    transform: translateY(-50%);
+
+    width: 28px;
+    height: 28px; /* FIXED + PERFECT CENTER */
+    padding: 0;
+    margin: 0;
+
+    background: none;
+    border: none;
+    cursor: pointer;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .password-toggle-btn svg {
+    width: 20px;
+    height: 20px;
+    stroke: var(--muted);
+    /* transform: translateY(1px); //FIX ICON CENTER */
+    pointer-events: none;
+  }
+
+  .password-toggle-btn:hover svg {
+    fill: #fff;
+  }
+</style>
+
+<form method="POST" class="login-box">
+  <h2>Login</h2>
+
+  {% if error %}
+  <p class="login-alert">{{ error }}</p>
+  {% endif %}
+
+  <input
+    type="text"
+    id="usernameField"
+    name="username"
+    class="login-input"
+    placeholder="Username"
+    value="{{ request.form.get('username', '') }}"
+    required
+  />
+
+  <div class="password-wrap">
+    <input
+      type="password"
+      id="passwordField"
+      name="password"
+      class="login-input password-field"
+      placeholder="Password"
+      value="{{ request.form.get('password', '') }}"
+      required
+    />
+
+    <button type="button" id="togglePassword" class="password-toggle-btn">
+      <!-- Eye Closed (DEFAULT SHOW) -->
+      <svg
+        class="eye eye-closed"
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path
+          d="M17.94 17.94A10.06 10.06 0 0 1 12 20c-7 0-11-8-11-8a20.29 20.29 0 0 1 5.09-5.94"
+        ></path>
+        <path d="M1 1l22 22"></path>
+        <path d="M9.88 9.88A3 3 0 0 0 12 15a3 3 0 0 0 1.88-.68"></path>
+      </svg>
+
+      <!-- Eye Open (HIDDEN DEFAULT) -->
+      <svg
+        class="eye eye-open"
+        style="display: none"
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"></path>
+        <circle cx="12" cy="12" r="3"></circle>
+      </svg>
+    </button>
+  </div>
+
+  <button type="submit" class="login-btn">Login</button>
+
+  <p class="hint">Don't have an account? <a href="/login">Register</a></p>
+</form>
+
+<script src="{{ url_for('static', filename='js/togglePassword.js') }}"></script>

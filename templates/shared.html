@@ -1,0 +1,474 @@
+{% include 'navbar.html' %}
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Shared File</title>
+    <style>
+      body {
+        font-family: Arial;
+        background: linear-gradient(180deg, #071026, #0b1220);
+        color: #e6eef8;
+        margin: 0;
+        padding: 20px;
+      }
+      h2 {
+        text-align: center;
+        margin-bottom: 20px;
+      }
+      table {
+        width: 100%;
+        margin: auto;
+        border-collapse: collapse;
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 10px;
+        overflow: hidden;
+      }
+      table th,
+      table td {
+        padding: 12px;
+        text-align: left;
+        /* vertical-align: top; */
+      }
+      th {
+        background: rgba(255, 255, 255, 0.1);
+      }
+      tr:nth-child(even) {
+        background: rgba(255, 255, 255, 0.03);
+      }
+      .pwd-cell {
+        white-space: nowrap;
+      }
+      .toggle-password-btn,
+      .copy-btn {
+        border: none;
+        padding: 4px 8px;
+        color: #fff;
+        font-size: 13px;
+        border-radius: 5px;
+        cursor: pointer;
+      }
+      .toggle-password-btn {
+        background: #7c3aed;
+      }
+      .toggle-password-btn:hover {
+        background: #6a2fd4;
+      }
+      .copy-btn {
+        background: #4b5563;
+      }
+      .copy-btn:hover {
+        background: grey;
+      }
+
+      .pwd-hidden {
+        letter-spacing: 2px;
+        font-size: 15px;
+      }
+
+      /* === POPUP STYLE === */
+      .popup-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.7);
+        justify-content: center;
+        align-items: center;
+        z-index: 999;
+      }
+      .popup-box {
+        background: #1a1f35;
+        padding: 20px;
+        border-radius: 10px;
+        width: 340px;
+        text-align: center;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+      }
+      .popup-box p {
+        margin: 6px 0 10px 0;
+        color: #cbd5e1;
+        font-size: 14px;
+      }
+      .popup-box input {
+        width: 88%;
+        padding: 8px;
+        margin: 8px 0;
+        border: none;
+        border-radius: 6px;
+        background: rgba(255, 255, 255, 0.04);
+        color: inherit;
+      }
+      .popup-buttons {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        margin-top: 8px;
+      }
+      .popup-buttons button {
+        background: #7c3aed;
+        border: none;
+        color: white;
+        padding: 8px 14px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 700;
+      }
+      .popup-buttons button.cancel {
+        background: #6b7280;
+      }
+      .popup-buttons button:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+      .error-msg {
+        color: #ff6666;
+        font-size: 13px;
+        margin-top: 8px;
+        min-height: 18px;
+      }
+      .success-msg {
+        color: #34d399;
+        font-size: 13px;
+        margin-top: 8px;
+        min-height: 18px;
+      }
+
+      .password-wrap {
+        position: relative;
+        width: 100%;
+        display: flex;
+        align-items: center;
+      }
+
+      .password-wrap input {
+        flex: 1;
+        padding-right: 42px;
+      }
+
+      .password-toggle-btn {
+        position: absolute;
+        top: 50%;
+        right: 12px;
+        transform: translateY(-50%);
+
+        width: 28px;
+        height: 28px; /* FIXED + PERFECT CENTER */
+        padding: 0;
+        margin: 0;
+
+        background: none;
+        border: none;
+        cursor: pointer;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .password-toggle-btn svg {
+        width: 20px;
+        height: 20px;
+        stroke: var(--muted);
+        /* transform: translateY(1px); //FIX ICON CENTER */
+        pointer-events: none;
+      }
+
+      .password-toggle-btn:hover svg {
+        fill: #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <h2>Encrypted By Others</h2>
+    <table>
+      <tr>
+        <th>Owner</th>
+        <th>Shared At</th>
+        <th>File Name</th>
+        <th>Size</th>
+        <th>Password</th>
+        <th>Expired Date</th>
+        <!-- <th>Path</th> -->
+      </tr>
+
+      {% for f in files %}
+      <tr>
+        <td>{{ f.shared_by }}</td>
+        <td>
+          {% if f.shared_at %} {{ f.shared_at|datetimeformat }} GMT {% else %} -
+          {% endif %}
+        </td>
+        <td>{{ f.file_name }}</td>
+        <td>{{ "%.2f"|format(f.file_size / 1024) }} KB</td>
+
+        <td class="pwd-cell">
+          <span class="pwd-hidden" data-pwd="{{ f.password }}">••••••••</span>
+          <button class="toggle-password-btn">View</button>
+          <button class="copy-btn" data-copy="{{ f.password }}">Copy</button>
+        </td>
+
+        <td>
+          {% if f.expired_at %} {{ f.expired_at|datetimeformat }} GMT {% else %}
+          - {% endif %}
+        </td>
+
+        <!-- <td>{{ f.encrypted_data_path }}</td> -->
+      </tr>
+      {% endfor %}
+    </table>
+
+    <!-- === POPUP ELEMENT === -->
+    <div class="popup-overlay" id="passwordPopup" aria-hidden="true">
+      <div
+        class="popup-box"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="popupTitle"
+      >
+        <h3 id="popupTitle" style="margin: 0 0 6px 0">Verify Account</h3>
+        <p>For security reasons, please verify that this is you.</p>
+
+        <!-- 
+        <input
+          type="password"
+          id="accountPassword"
+          placeholder="Enter your account password"
+          autocomplete="current-password"
+        /> -->
+
+        <div class="password-wrap">
+          <input
+            type="password"
+            id="accountPassword"
+            name="password"
+            class="password-field"
+            placeholder="Enter your account password"
+            required
+          />
+
+          <button type="button" id="togglePassword" class="password-toggle-btn">
+            <!-- Eye Closed (DEFAULT SHOW) -->
+            <svg
+              class="eye eye-closed"
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path
+                d="M17.94 17.94A10.06 10.06 0 0 1 12 20c-7 0-11-8-11-8a20.29 20.29 0 0 1 5.09-5.94"
+              ></path>
+              <path d="M1 1l22 22"></path>
+              <path d="M9.88 9.88A3 3 0 0 0 12 15a3 3 0 0 0 1.88-.68"></path>
+            </svg>
+
+            <!-- Eye Open (HIDDEN DEFAULT) -->
+            <svg
+              class="eye eye-open"
+              style="display: none"
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+          </button>
+        </div>
+
+        <div class="popup-buttons">
+          <button id="confirmBtn">Confirm</button>
+          <button id="cancelBtn" class="cancel">Cancel</button>
+        </div>
+        <div class="error-msg" id="errorMsg"></div>
+        <div class="success-msg" id="successMsg"></div>
+      </div>
+    </div>
+
+    <script>
+      let currentAction = null;
+      let currentElement = null;
+      const popupOverlay = document.getElementById("passwordPopup");
+      const accountPassword = document.getElementById("accountPassword");
+      const errorMsgEl = document.getElementById("errorMsg");
+      const successMsgEl = document.getElementById("successMsg");
+      const confirmBtn = document.getElementById("confirmBtn");
+      const cancelBtn = document.getElementById("cancelBtn");
+
+      function openPopup(action, element) {
+        currentAction = action;
+        currentElement = element;
+        errorMsgEl.textContent = "";
+        successMsgEl.textContent = "";
+        accountPassword.value = "";
+        popupOverlay.style.display = "flex";
+        popupOverlay.setAttribute("aria-hidden", "false");
+        setTimeout(() => accountPassword.focus(), 80);
+      }
+
+      function closePopup() {
+        popupOverlay.style.display = "none";
+        popupOverlay.setAttribute("aria-hidden", "true");
+        currentAction = null;
+        currentElement = null;
+      }
+
+      function setBusy(b) {
+        confirmBtn.disabled = b;
+        cancelBtn.disabled = b;
+        if (b) confirmBtn.textContent = "Verifying…";
+        else confirmBtn.textContent = "Confirm";
+      }
+
+      async function verifyPassword() {
+        const pwd = accountPassword.value.trim();
+        errorMsgEl.textContent = "";
+        successMsgEl.textContent = "";
+
+        if (!pwd) {
+          errorMsgEl.textContent = "Please enter your account password.";
+          return;
+        }
+        if (!currentElement || !currentAction) {
+          errorMsgEl.textContent = "Internal error: missing context.";
+          return;
+        }
+
+        setBusy(true);
+        try {
+          const res = await fetch("/verify_password", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ password: pwd }),
+          });
+
+          let data = null;
+          try {
+            data = await res.json();
+          } catch (e) {
+            data = null;
+          }
+
+          if (!res.ok || !data) {
+            errorMsgEl.textContent =
+              (data && (data.message || data.error)) ||
+              `Server returned ${res.status}`;
+            setBusy(false);
+            return;
+          }
+
+          if (data.success === true || data.valid === true) {
+            successMsgEl.textContent = "Verified.";
+            setTimeout(() => {
+              const pwdCell = currentElement.closest(".pwd-cell");
+              if (!pwdCell) {
+                closePopup();
+                setBusy(false);
+                return;
+              }
+              const span = pwdCell.querySelector(".pwd-hidden");
+              if (!span) {
+                closePopup();
+                setBusy(false);
+                return;
+              }
+              const realPwd = span.getAttribute("data-pwd") ?? "";
+
+              if (currentAction === "view") {
+                if (span.textContent === "••••••••") {
+                  span.textContent = realPwd;
+                  currentElement.textContent = "Hide";
+                } else {
+                  span.textContent = "••••••••";
+                  currentElement.textContent = "View";
+                }
+              } else if (currentAction === "copy") {
+                try {
+                  navigator.clipboard.writeText(realPwd);
+                  currentElement.textContent = "Copied!";
+                  setTimeout(() => (currentElement.textContent = "Copy"), 1200);
+                } catch (e) {
+                  const ta = document.createElement("textarea");
+                  ta.value = realPwd;
+                  document.body.appendChild(ta);
+                  ta.select();
+                  try {
+                    document.execCommand("copy");
+                    currentElement.textContent = "Copied!";
+                  } catch (_) {
+                    alert("Copy failed: " + realPwd);
+                  }
+                  ta.remove();
+                  setTimeout(() => (currentElement.textContent = "Copy"), 1200);
+                }
+              }
+
+              closePopup();
+              setBusy(false);
+            }, 10);
+          } else {
+            errorMsgEl.textContent =
+              (data && (data.message || data.error)) ||
+              "❌ The password you entered is incorrect.";
+            setBusy(false);
+          }
+        } catch (err) {
+          console.error("Network/verify error:", err);
+          errorMsgEl.textContent = "Network error. Please try again.";
+          setBusy(false);
+        }
+      }
+
+      confirmBtn.addEventListener("click", verifyPassword);
+      accountPassword.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          verifyPassword();
+        }
+      });
+      cancelBtn.addEventListener("click", () => {
+        errorMsgEl.textContent = "";
+        closePopup();
+      });
+      popupOverlay.addEventListener("click", (e) => {
+        if (e.target === popupOverlay) closePopup();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closePopup();
+      });
+
+      document.querySelectorAll(".toggle-password-btn").forEach((btn) => {
+        btn.addEventListener("click", (ev) => {
+          ev.preventDefault();
+          const pwdCell = btn.closest(".pwd-cell");
+          const span = pwdCell.querySelector(".pwd-hidden");
+          const realPwd = span.getAttribute("data-pwd") ?? "";
+
+          // Jika password sedang tersembunyi, buka popup untuk verify
+          if (span.textContent === "••••••••") {
+            openPopup("view", btn);
+          } else {
+            // Password sudah terlihat → langsung hide tanpa verify
+            span.textContent = "••••••••";
+            btn.textContent = "View";
+          }
+        });
+      });
+
+      document.querySelectorAll(".copy-btn").forEach((btn) => {
+        btn.addEventListener("click", (ev) => {
+          ev.preventDefault();
+          openPopup("copy", btn);
+        });
+      });
+    </script>
+    <script src="{{ url_for('static', filename='js/togglePassword.js') }}"></script>
+  </body>
+</html>

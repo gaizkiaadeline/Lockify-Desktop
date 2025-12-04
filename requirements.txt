@@ -1,0 +1,9 @@
+Flask>=2.0
+cryptography>=42.0.0
+gunicorn
+waitress==3.0.0
+
+Werkzeug
+sqlalchemy
+pyodbc
+flask_sqlalchemy

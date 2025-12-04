@@ -1,0 +1,1119 @@
+{% include 'navbar.html' %}
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Encrypt Decrypt — AES-256-GCM</title>
+    <style>
+      :root {
+        --bg: #071026;
+        --card: rgba(255, 255, 255, 0.03);
+        --accent1: #7c3aed;
+        --muted: #9aa4b2;
+        --green: #10b981;
+        --yellow: #f59e0b;
+        --red: #ef4444;
+        --blue: #3b82f6;
+      }
+      body {
+        margin: 0;
+        font-family: Inter, system-ui, Arial;
+        background: linear-gradient(180deg, var(--bg), #0b1220);
+        color: #e6eef8;
+        padding: 28px;
+      }
+      .wrap {
+        max-width: 1100px;
+        margin: 0 auto;
+      }
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 24px;
+      }
+      h1 {
+        margin: 0;
+        font-size: 20px;
+      }
+      a.btn-home {
+        color: #e6eef8;
+        text-decoration: none;
+        background: linear-gradient(90deg, var(--accent1), #4f46e5);
+        padding: 8px 12px;
+        border-radius: 10px;
+        font-weight: 700;
+      }
+
+      /* main grid */
+      .grid-two {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+      }
+      .card {
+        background: var(--card);
+        padding: 20px;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.02);
+        box-shadow: 0 8px 26px rgba(0, 0, 0, 0.6);
+      }
+      h3 {
+        margin-top: 0;
+      }
+      label {
+        display: block;
+        margin-top: 10px;
+        font-weight: 600;
+      }
+      input[type="file"],
+      input[type="password"],
+      button,
+      input[type="datetime-local"],
+      select {
+        width: 100%;
+        padding: 12px;
+        margin-top: 8px;
+        border-radius: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        background: rgba(255, 255, 255, 0.02);
+        color: inherit;
+      }
+      .input-inline {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      .gen-btn {
+        padding: 10px 12px;
+        border-radius: 8px;
+        background: #334155;
+        color: white;
+        border: none;
+        cursor: pointer;
+        font-weight: 700;
+      }
+
+      .primary {
+        background: linear-gradient(90deg, var(--accent1), #4f46e5);
+        color: white;
+        border: none;
+        padding: 12px;
+        border-radius: 10px;
+        font-weight: 700;
+        cursor: pointer;
+        margin-top: 14px;
+      }
+      .hint {
+        color: var(--muted);
+        font-size: 13px;
+        margin-top: 8px;
+      }
+      .password-input {
+        width: 100%;
+        padding: 12px;
+        /* margin-top: 14px; */
+        border-radius: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        background: rgba(255, 255, 255, 0.02);
+        color: #e6eef8;
+
+        height: 42px; /* FIXED HEIGHT */
+        box-sizing: border-box;
+      }
+
+      .password-input::placeholder {
+        color: var(--muted);
+      }
+      .password-wrap {
+        position: relative;
+        width: 100%;
+        display: flex;
+        align-items: center;
+      }
+
+      .password-wrap input {
+        flex: 1;
+        padding-right: 42px;
+      }
+
+      .password-toggle-btn {
+        position: absolute;
+        top: 50%;
+        right: 12px;
+        transform: translateY(-50%);
+
+        width: 28px;
+        height: 28px; /* FIXED + PERFECT CENTER */
+        padding: 0;
+        margin: 0;
+
+        background: none;
+        border: none;
+        cursor: pointer;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .password-toggle-btn svg {
+        width: 20px;
+        height: 20px;
+        stroke: var(--muted);
+        /* transform: translateY(1px); //FIX ICON CENTER */
+        pointer-events: none;
+      }
+
+      .password-toggle-btn:hover svg {
+        fill: #fff;
+      }
+
+      /* password strength bar */
+      .pw-strength {
+        margin-top: 8px;
+        display: flex;
+        gap: 12px;
+        align-items: center;
+      }
+      .strength-bar {
+        flex: 1;
+        height: 12px;
+        background: rgba(255, 255, 255, 0.06);
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.02);
+      }
+      .strength-level {
+        height: 100%;
+        width: 0%;
+        transition: width 0.25s ease;
+        background: linear-gradient(
+          90deg,
+          var(--red),
+          var(--yellow),
+          var(--green)
+        );
+      }
+      .strength-label {
+        min-width: 82px;
+        font-weight: 700;
+        font-size: 13px;
+        color: var(--muted);
+        text-align: right;
+      }
+
+      .strength-low {
+        background: var(--red) !important;
+      }
+      .strength-medium {
+        background: var(--yellow) !important;
+      }
+      .strength-high {
+        background: var(--green) !important;
+      }
+
+      /* info container */
+      .info-container {
+        margin-top: 30px;
+        background: var(--card);
+        border-radius: 12px;
+        padding: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.02);
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+      }
+      ul.types {
+        list-style: none;
+        padding: 0;
+        margin: 8px 0;
+        color: var(--muted);
+      }
+      ul.types li {
+        padding: 6px 0;
+        border-bottom: 1px dashed rgba(255, 255, 255, 0.06);
+      }
+      .small {
+        color: var(--muted);
+        font-size: 13px;
+        margin-top: 8px;
+      }
+
+      /* modal */
+      .modal {
+        position: fixed;
+        inset: 0;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+        background: rgba(2, 6, 23, 0.6);
+      }
+      .modal.show {
+        display: flex;
+      }
+      .modal-card {
+        background: #071026;
+        color: #e6eef8;
+        padding: 22px;
+        border-radius: 12px;
+        width: 360px;
+        text-align: center;
+        border: 1px solid rgba(255, 255, 255, 0.03);
+      }
+      .spinner {
+        width: 72px;
+        height: 72px;
+        margin: 0 auto 12px;
+        border-radius: 50%;
+        border: 8px solid rgba(255, 255, 255, 0.06);
+        border-top-color: var(--accent1);
+        animation: spin 1s linear infinite;
+      }
+      @keyframes spin {
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+      .btn-inline {
+        display: inline-block;
+        padding: 8px 12px;
+        border-radius: 8px;
+        cursor: pointer;
+        margin: 6px;
+        border: none;
+      }
+      .btn-cancel {
+        background: #ef4444;
+        color: white;
+      }
+      .btn-download {
+        background: #10b981;
+        color: white;
+      }
+      .success-icon {
+        font-size: 48px;
+        color: #10b981;
+        margin-bottom: 8px;
+      }
+      .hidden {
+        display: none !important;
+      }
+
+      .mt-6 {
+        margin-top: 24px;
+      }
+
+      @media (max-width: 980px) {
+        .grid-two {
+          grid-template-columns: 1fr;
+        }
+        .strength-label {
+          text-align: left;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <h1>Encryptor / Decryptor (AES-256-GCM)</h1>
+        <a class="btn-home" href="/"> ← Back to Dashboard</a>
+      </header>
+
+      <!-- 2 cards side-by-side -->
+      <div class="grid-two">
+        <div class="card">
+          <h3>🔒 Encrypt File</h3>
+          <form id="formEncrypt" onsubmit="return false;">
+            <label>📁 Choose file</label>
+            <input id="fileEnc" type="file" accept="*/*" required />
+
+            <label>🔑 Password</label>
+            <div class="input-inline">
+              <!-- <input
+                id="passEnc"
+                type="password"
+                placeholder="Enter your password"
+                required
+              /> -->
+
+              <div class="password-wrap">
+                <input
+                  type="password"
+                  id="passEnc"
+                  name="password"
+                  class="password-input password-field passEnc"
+                  placeholder="Enter your password"
+                  required
+                />
+
+                <button
+                  type="button"
+                  id="togglePassword"
+                  class="password-toggle-btn"
+                >
+                  <!-- Eye Closed (DEFAULT SHOW) -->
+                  <svg
+                    class="eye eye-closed"
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path
+                      d="M17.94 17.94A10.06 10.06 0 0 1 12 20c-7 0-11-8-11-8a20.29 20.29 0 0 1 5.09-5.94"
+                    ></path>
+                    <path d="M1 1l22 22"></path>
+                    <path
+                      d="M9.88 9.88A3 3 0 0 0 12 15a3 3 0 0 0 1.88-.68"
+                    ></path>
+                  </svg>
+
+                  <!-- Eye Open (HIDDEN DEFAULT) -->
+                  <svg
+                    class="eye eye-open"
+                    style="display: none"
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path
+                      d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"
+                    ></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                  </svg>
+                </button>
+              </div>
+
+              <button
+                id="genEncBtn"
+                type="button"
+                class="gen-btn"
+                title="Generate Strong Password"
+              >
+                Generate
+              </button>
+            </div>
+
+            <div class="pw-strength" aria-hidden="true">
+              <div class="strength-bar" id="encStrengthBar">
+                <div class="strength-level" id="encStrengthLevel"></div>
+              </div>
+              <div class="strength-label" id="encStrengthLabel">—</div>
+            </div>
+            <div
+              class="small"
+              id="encStrengthHint"
+              style="margin-top: 6px; color: var(--muted)"
+            ></div>
+
+            <!-- <label>📂 Destination Folder (optional)</label>
+          <input id="encDestination" type="text" placeholder="Choose destination folder or leave empty" readonly>
+          <button type="button" class="gen-btn" onclick="chooseDestination()">Browse</button> -->
+
+            <!-- Encrypted output path (save as) -->
+            <!-- <label style="margin-top:12px">📂 Encrypted Output Path</label>
+        <div style="display:flex;gap:8px;align-items:center">
+          <input id="encOutPath" type="text" placeholder="Choose where encrypted file will be written" readonly>
+          <button id="browseEncOut" class="btn-inline btn-browse">Browse</button>
+        </div>
+        <div id="encOutPathDisplay" class="path-display">—</div> -->
+
+            <label>⏳ Expired Date (optional)</label>
+            <input
+              id="encExpiry"
+              type="datetime-local"
+              placeholder="Choose date & time"
+            />
+            <button id="btnEnc" class="primary" type="button">
+              Encrypt File
+            </button>
+            <p class="hint">
+              Use a long password for better security. If no expiration date is
+              set, the file can be decrypted at any time.
+            </p>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>🔓 Decrypt File</h3>
+          <form id="formDec" onsubmit="return false;">
+            <label>📁 Choose file (.enc)</label>
+            <input
+              id="fileDec"
+              type="file"
+              accept=".enc,application/octet-stream"
+              required
+            />
+            <label>🔑 Password</label>
+            <input
+              id="passDec"
+              type="password"
+              placeholder="Enter your password"
+              required
+            />
+            <button id="btnDec" class="primary" type="button">
+              Decrypt File
+            </button>
+            <p class="hint">
+              Encrypted file format: [salt][nonce][exp_date][ciphertext+tag]
+            </p>
+          </form>
+        </div>
+      </div>
+
+      <div class="info-container">
+        <h3>📘 Supported Files</h3>
+        <p>
+          All file types are supported. Encrypt and decrypt any file,
+          effortlessly and securely (no limits on format).
+        </p>
+      </div>
+    </div>
+
+    <!-- Modal -->
+    <div id="modal" class="modal" aria-hidden="true" role="dialog">
+      <div class="modal-card" id="modalCard">
+        <div id="stateLoading">
+          <div class="spinner" aria-hidden="true"></div>
+          <div><strong id="loadingTitle">Processing…</strong></div>
+          <div class="small" id="loadingTimer">Elapsed: 0.00s</div>
+          <div style="margin-top: 12px">
+            <button id="cancelBtn" class="btn-inline btn-cancel">Cancel</button>
+          </div>
+        </div>
+
+        <div id="stateSuccess" class="hidden">
+          <div class="success-icon">✅</div>
+          <div><strong>Process finished</strong></div>
+          <div class="small" id="resultTime">Completed in 0.00s</div>
+          <div
+            class="small"
+            id="successExtra"
+            style="margin-top: 6px; color: var(--muted)"
+          ></div>
+          <div style="margin-top: 12px">
+            <button id="downloadBtn" class="btn-inline btn-download">
+              Choose Destination Folder
+            </button>
+            <button
+              id="closeBtn"
+              class="btn-inline"
+              style="background: #334155; color: white"
+            >
+              Close
+            </button>
+          </div>
+        </div>
+
+        <div id="stateError" class="hidden">
+          <div style="color: #ffb4b4; font-weight: 700; margin-bottom: 8px">
+            Error
+          </div>
+          <div id="errorMessage" class="small">Something went wrong.</div>
+          <div style="margin-top: 12px">
+            <button
+              id="errorClose"
+              class="btn-inline"
+              style="background: #334155; color: white"
+            >
+              Close
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script src="{{ url_for('static', filename='js/togglePassword.js') }}"></script>
+
+    <script>
+      /* Utilities */
+      function elem(id) {
+        return document.getElementById(id);
+      }
+
+      let selectedFolderPath = ""; // akan diisi saat user pilih folder
+
+      /* timer/modal logic (reused) */
+      let activeController = null;
+      let startTime = null;
+      let timerInterval = null;
+      let lastBlobUrl = null;
+
+      function startTimer() {
+        startTime = performance.now();
+        timerInterval = setInterval(() => {
+          const elapsed = (performance.now() - startTime) / 1000;
+          elem("loadingTimer").textContent = `Elapsed: ${elapsed.toFixed(2)}s`;
+        }, 100);
+      }
+      function stopTimer() {
+        if (timerInterval) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+        }
+      }
+      function showModalLoading() {
+        elem("modal").classList.add("show");
+        elem("stateLoading").classList.remove("hidden");
+        elem("stateSuccess").classList.add("hidden");
+        elem("stateError").classList.add("hidden");
+      }
+      function showModalSuccess(durationSec, downloadUrl, filename, extraText) {
+        stopTimer();
+        elem("loadingTimer").textContent = "";
+        elem("stateLoading").classList.add("hidden");
+        elem("stateSuccess").classList.remove("hidden");
+        elem("stateError").classList.add("hidden");
+        elem("resultTime").textContent = `Completed in ${durationSec.toFixed(
+          2
+        )}s`;
+        elem("successExtra").textContent = extraText || "";
+
+        // set download handler
+        elem("downloadBtn").onclick = () => {
+          const a = document.createElement("a");
+          a.href = downloadUrl;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(downloadUrl), 5000);
+        };
+      }
+
+      // elem('downloadBtn').onclick = async () => {
+      //   // pilih folder via Electron
+      //   if(!window.electronAPI || !window.electronAPI.chooseFolder){
+      //     // return alert("Electron API tidak tersedia.");
+      //     console.warn("Running in browser mode");
+      //   }
+
+      //   const folder = await window.electronAPI.chooseFolder();
+      //   if(!folder) return; // user cancel
+      //   selectedFolderPath = folder;
+      //   alert(`Destination folder selected:\n${selectedFolderPath}`);
+
+      //   // kalau mau langsung simpan file ke folder itu:
+      //   const blob = lastBlobUrl ? await fetch(lastBlobUrl).then(r=>r.blob()) : null;
+      //   if(blob){
+      //     const filename = elem('fileEnc').files[0]?.name || 'file.enc';
+      //     window.electronAPI.saveFile(blob, selectedFolderPath, filename);
+      //   }
+
+      //   const ab = await blob.arrayBuffer();
+      //   const res = await window.electronAPI.saveFile(selectedFolderPath, filename, ab);
+      //   console.log(res);
+      // };
+
+      function showModalError(msg) {
+        stopTimer();
+        elem("stateLoading").classList.add("hidden");
+        elem("stateSuccess").classList.add("hidden");
+        elem("stateError").classList.remove("hidden");
+        elem("errorMessage").textContent = msg || "Unknown error";
+      }
+      function hideModal() {
+        elem("modal").classList.remove("show");
+        elem("stateLoading").classList.remove("hidden");
+        elem("stateSuccess").classList.add("hidden");
+        elem("stateError").classList.add("hidden");
+        stopTimer();
+        if (activeController) {
+          activeController = null;
+        }
+      }
+
+      /* parse filename helper */
+      function parseFilenameFromContentDisposition(header) {
+        if (!header) return null;
+        let match = header.match(/filename\*=UTF-8''(.+?)(;|$)/i);
+        if (match && match[1]) {
+          try {
+            return decodeURIComponent(match[1]);
+          } catch (e) {
+            return match[1];
+          }
+        }
+        match = header.match(/filename="?(.*?)"?(;|$)/i);
+        if (match && match[1]) return match[1];
+        return null;
+      }
+
+      /* convert local datetime-local value to ISO UTC (Z) */
+      function toUTCISOString(localDatetimeLocalValue) {
+        if (!localDatetimeLocalValue) return "";
+        const d = new Date(localDatetimeLocalValue);
+        return d.toISOString(); // includes Z
+      }
+
+      /* submitFile: will append expired_date when encrypting */
+      async function submitFile(url, fileInput, passInput) {
+        const file = fileInput.files[0];
+        const password = passInput.value || "";
+
+        if (!file) {
+          alert("Pilih file terlebih dahulu");
+          return;
+        }
+        if (!password) {
+          alert("Enter your password");
+          return;
+        }
+
+        // const destFolder = elem('encDestination').value;
+
+        const form = new FormData();
+        form.append("file", file);
+        form.append("password", password);
+        // if(destFolder) form.append('destination', destFolder);
+
+        // const dest = elem('encOutPath').value || '';
+        // if(dest) form.append('destination', dest);
+
+        // if encrypt endpoint, include expired_date (if provided)
+        if (url.endsWith("/encrypt")) {
+          const expiryLocal = elem("encExpiry").value;
+          if (expiryLocal) {
+            const isoUtc = toUTCISOString(expiryLocal);
+            const exp = new Date(isoUtc);
+            if (exp.getTime() <= Date.now()) {
+              return alert("Expiry harus di masa depan");
+            }
+            form.append("expired_date", isoUtc); // server should validate/record this
+          }
+        }
+
+        activeController = new AbortController();
+        const signal = activeController.signal;
+
+        showModalLoading();
+        startTimer();
+
+        try {
+          const resp = await fetch(url, {
+            method: "POST",
+            body: form,
+            signal: signal,
+          });
+
+          const durationSec = (performance.now() - startTime) / 1000;
+
+          const contentType = resp.headers.get("Content-Type") || "";
+          if (!resp.ok) {
+            let json = null;
+            try {
+              json = await resp.json();
+            } catch (e) {
+              /* ignore */
+            }
+            const msg = json && json.error ? json.error : `HTTP ${resp.status}`;
+            showModalError(msg);
+            return;
+          }
+
+          // server mungkin mengirim file download (blob) OR JSON berisi saved_path
+          // const contentType = resp.headers.get('Content-Type') || '';
+          // if(contentType.includes('application/json') || contentType.includes('text/json')) {
+          //   const data = await resp.json();
+          //   stopTimer();
+          //   showModalSuccess(durationSec, null, data.filename || file.name + '.enc', data.saved_path || ('Saved: ' + (data.filename || '')));
+          //   // tampilkan path lokasi hasil enkripsi
+          //   if(data.saved_path){
+          //     elem('successExtra').textContent = `Encrypted saved to: ${data.saved_path}`;
+          //   }
+          //   return;
+          // }
+
+          const blob = await resp.blob();
+          const cd = resp.headers.get("Content-Disposition");
+          let filename = parseFilenameFromContentDisposition(cd) || file.name;
+
+          // if encrypt and server didn't send filename, append .enc
+          if (url.endsWith("/encrypt") && !filename.endsWith(".enc"))
+            filename = filename + ".enc";
+
+          // --- NEW: ensure correct MIME based on extension ---
+          const extMatch = filename.match(/\.([a-z0-9]+)$/i);
+          const ext = extMatch ? extMatch[1].toLowerCase() : "";
+
+          const mimeMap = {
+            pdf: "application/pdf",
+            docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            doc: "application/msword",
+            xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            xls: "application/vnd.ms-excel",
+            pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+            ppt: "application/vnd.ms-powerpoint",
+            txt: "text/plain",
+            md: "text/markdown",
+            jpg: "image/jpeg",
+            jpeg: "image/jpeg",
+            png: "image/png",
+            gif: "image/gif",
+            svg: "image/svg+xml",
+            mp3: "audio/mpeg",
+            wav: "audio/wav",
+            mp4: "video/mp4",
+            mkv: "video/x-matroska",
+            // tambahkan sesuai kebutuhan
+          };
+
+          // prefer server-provided MIME if it looks specific; otherwise override with map
+          let finalBlob = blob;
+          const serverMime = blob && blob.type ? blob.type : "";
+
+          // if server MIME is generic or missing, and we have mapping for ext -> recreate blob with correct MIME
+          if (
+            (!serverMime ||
+              serverMime === "application/octet-stream" ||
+              serverMime === "binary/octet-stream" ||
+              serverMime === "") &&
+            ext &&
+            mimeMap[ext]
+          ) {
+            try {
+              finalBlob = new Blob([blob], { type: mimeMap[ext] });
+            } catch (e) {
+              // Fallback: keep original blob if anything gagal
+              console.warn(
+                "Failed to recreate blob with correct MIME, using original blob",
+                e
+              );
+              finalBlob = blob;
+            }
+          } else {
+            // optionally: if server sent a MIME that differs from our map, still keep server MIME (safer)
+            finalBlob = blob;
+          }
+
+          const urlObj = URL.createObjectURL(finalBlob);
+          lastBlobUrl = urlObj;
+
+          // show extra info about expiry if present
+          // let destinationPath = extraFilePath || ''; // nanti diisi dari server
+          let extra = "";
+          if (form.has("expired_date")) {
+            extra =
+              "Expired (UTC): " +
+              new Date(form.get("expired_date")).toUTCString();
+          }
+          // if(destinationPath){
+          //   extraText += '\nDestination Folder: ' + destinationPath;
+          // }
+
+          showModalSuccess(durationSec, urlObj, filename, extra);
+
+          //   if(selectedFolderPath){
+          //     const blob = await fetch(urlObj).then(r=>r.blob());
+          //     window.electronAPI.saveFile(blob, selectedFolderPath, filename);
+          //   }
+
+          //   } catch (err) {
+          //     if(err.name === 'AbortError'){
+          //       hideModal();
+          //       alert('Operation canceled.');
+          //     } else {
+          //       console.error(err);
+          //       showModalError('Network error or server error.');
+          //     }
+          //   } finally {
+          //     stopTimer();
+          //     activeController = null;
+          //   }
+          // }
+
+          // If user previously chose a folder in electron, attempt direct save via electronAPI.saveFile
+          // if(selectedFolderPath && window.electronAPI && window.electronAPI.saveFile){
+          //   const blobData = await fetch(urlObj).then(r => r.blob());
+          //   // nama file default
+          //   const outName = filename;
+          //   try {
+          //     await window.electronAPI.saveFile(blobData, selectedFolderPath, outName);
+          //     elem('successExtra').textContent = `Encrypted file saved to: ${selectedFolderPath}${pathSep || '/' }${outName}`;
+          //   } catch(e){
+          //     console.warn('saveFile failed', e);
+          //   }
+          // }
+        } catch (err) {
+          if (err.name === "AbortError") {
+            hideModal();
+            alert("Operation canceled.");
+          } else {
+            console.error(err);
+            showModalError("Network error or server error.");
+          }
+        } finally {
+          stopTimer();
+          activeController = null;
+        }
+      }
+
+      /* wire buttons */
+      elem("btnEnc").addEventListener("click", () =>
+        submitFile("/encrypt", elem("fileEnc"), elem("passEnc"))
+      );
+
+      elem("btnDec").addEventListener("click", () =>
+        submitFile("/decrypt", elem("fileDec"), elem("passDec"))
+      );
+
+      /* cancel/close handlers */
+      elem("cancelBtn").addEventListener("click", () => {
+        if (activeController) activeController.abort();
+        else hideModal();
+      });
+      elem("closeBtn").addEventListener("click", () => {
+        hideModal();
+        if (lastBlobUrl) {
+          URL.revokeObjectURL(lastBlobUrl);
+          lastBlobUrl = null;
+        }
+      });
+      elem("errorClose").addEventListener("click", () => {
+        hideModal();
+      });
+
+      /* Estimate charset size by checking which character classes appear in the password */
+      function estimateCharsetSize(password) {
+        let size = 0;
+        const LOWER = /[a-z]/;
+        const UPPER = /[A-Z]/;
+        const DIGIT = /[0-9]/;
+        const SPACE = /[ \t\n\r]/;
+        const SYMBOL = /[^A-Za-z0-9 \t\n\r]/;
+
+        if (LOWER.test(password)) size += 26;
+        if (UPPER.test(password)) size += 26;
+        if (DIGIT.test(password)) size += 10;
+        if (SPACE.test(password)) size += 1;
+        if (SYMBOL.test(password)) {
+          // approx symbol set size (printable ASCII minus alnum and space): ~32
+          size += 32;
+        }
+
+        return Math.max(size, 1);
+      }
+
+      /* Calculate entropy in bits using common approximation: bits = length * log2(charset) */
+      function calculateEntropyBits(password) {
+        const charset = estimateCharsetSize(password);
+        const bits = password.length * Math.log2(charset);
+        return { bits, charset };
+      }
+
+      /* Map entropy bits to category and percent for bar */
+      function getStrengthCategory(bits) {
+        // thresholds (simple, practical):
+        // < 40 bits: low (weak)
+        // 40 - 60 bits: medium
+        // > 60 bits: high (strong)
+        if (!isFinite(bits) || bits <= 0)
+          return { label: "—", pct: 0, cls: "" };
+        if (bits < 40)
+          return {
+            label: "Weak",
+            pct: Math.min(100, Math.round((bits / 40) * 40)),
+            cls: "strength-low",
+          };
+        if (bits < 60)
+          return {
+            label: "Medium",
+            pct: 40 + Math.min(50, Math.round(((bits - 40) / 20) * 50)),
+            cls: "strength-medium",
+          };
+        return {
+          label: "Strong",
+          pct: 90 + Math.min(10, Math.round(((bits - 60) / 40) * 10)),
+          cls: "strength-high",
+        };
+      }
+
+      /* Update DOM for a given trio of elements */
+      function updateStrengthUI(inputEl, levelEl, labelEl, hintEl) {
+        const pw = inputEl.value || "";
+        const { bits, charset } = calculateEntropyBits(pw);
+        const cat = getStrengthCategory(bits);
+
+        levelEl.style.width = cat.pct + "%";
+        // reset classes then apply
+        levelEl.classList.remove(
+          "strength-low",
+          "strength-medium",
+          "strength-high"
+        );
+        if (cat.cls) levelEl.classList.add(cat.cls);
+        labelEl.textContent = cat.label === "—" ? "—" : `${cat.label}`;
+
+        if (!pw) {
+          hintEl.textContent = "";
+        } else {
+          // short suggestion
+          let suggestion = "";
+          if (bits < 28)
+            suggestion =
+              "Increase the password length & use a mix of uppercase letters, numbers, and symbols.";
+          else if (bits < 40)
+            suggestion = "Try adding more characters or symbols.";
+          else if (bits < 60)
+            suggestion = "Consider increasing the length for better security.";
+          else suggestion = "Great password!";
+          hintEl.textContent = `${suggestion} (charset est: ${charset} chars, len: ${pw.length})`;
+        }
+      }
+
+      /* Generate a strong password */
+      function generatePassword(length = 16) {
+        const lower = "abcdefghijklmnopqrstuvwxyz";
+        const upper = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        const digits = "0123456789";
+        const symbols = "!@#$%^&*()-_=+[]{};:,.<>/?~";
+        // ensure at least one of each category
+        let pw = "";
+        pw += upper[Math.floor(Math.random() * upper.length)];
+        pw += lower[Math.floor(Math.random() * lower.length)];
+        pw += digits[Math.floor(Math.random() * digits.length)];
+        pw += symbols[Math.floor(Math.random() * symbols.length)];
+        const all = lower + upper + digits + symbols;
+        for (let i = 4; i < length; i++) {
+          pw += all[Math.floor(Math.random() * all.length)];
+        }
+        // shuffle
+        pw = pw
+          .split("")
+          .sort(() => Math.random() - 0.5)
+          .join("");
+        return pw;
+      }
+
+      /* copy to clipboard with fallback */
+      async function copyToClipboard(text) {
+        try {
+          await navigator.clipboard.writeText(text);
+          return true;
+        } catch (e) {
+          // fallback
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.left = "-9999px";
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+            return true;
+          } catch (e2) {
+            document.body.removeChild(ta);
+            return false;
+          }
+        }
+      }
+
+      /* Hook inputs for live strength updates */
+      const passEnc = elem("passEnc");
+      const encLevel = elem("encStrengthLevel");
+      const encLabel = elem("encStrengthLabel");
+      const encHint = elem("encStrengthHint");
+
+      [passEnc].forEach((input) => {
+        if (!input) return;
+        input.addEventListener("input", () => {
+          if (input === passEnc)
+            updateStrengthUI(passEnc, encLevel, encLabel, encHint);
+        });
+      });
+
+      /* Generate buttons */
+      elem("genEncBtn").addEventListener("click", async () => {
+        const pw = generatePassword(16);
+        passEnc.value = pw;
+        updateStrengthUI(passEnc, encLevel, encLabel, encHint);
+        const ok = await copyToClipboard(pw);
+        alert(
+          `Password generated and ${
+            ok ? "copied to clipboard" : "ready (copy failed)"
+          }:\n\n${pw}`
+        );
+        // updateStrength("enc");
+      });
+
+      elem("closeBtn").onclick = () => {
+        window.location.reload();
+      };
+
+      elem("errorClose").onclick = () => {
+        window.location.reload();
+      };
+
+      /* -------------- Browse output path (Electron) -------------- */
+      // elem('browseEncOut').addEventListener('click', async () => {
+      //   // jika menggunakan Electron, gunakan API yang diekspos di preload
+      //   if (window.electronAPI && window.electronAPI.chooseFolder) {
+      //     try {
+      //       const folder = await window.electronAPI.chooseFolder();
+      //       if (folder && folder.length) {
+      //         // depending on impl, chooseFolder() bisa return string atau array; normalisasi:
+      //         const pathStr = Array.isArray(folder) ? folder[0] : folder;
+      //         elem('encOutPath').value = pathStr;
+      //         elem('encOutPathDisplay').textContent = pathStr;
+      //         selectedFolderPath = pathStr; // update global untuk fallback save
+      //       }
+      //     } catch (e) {
+      //       console.error('chooseFolder error', e);
+      //       alert('Gagal memilih folder: ' + (e.message || e));
+      //     }
+      //   } else {
+      //     alert('Save dialog hanya tersedia di Electron desktop app. Dalam browser fallback, file akan didownload.');
+      //   }
+      // });
+
+      // elem('browseEncOut').addEventListener('click', async () => {
+      //   console.log('browse clicked, electronAPI=', window.electronAPI); // debug
+      //   if (window.electronAPI && typeof window.electronAPI.chooseFolder === 'function') {
+      //     try {
+      //       const folder = await window.electronAPI.chooseFolder();
+      //       if (!folder) {
+      //         // user cancel
+      //         console.log('chooseFolder canceled');
+      //         return;
+      //       }
+      //       // folder is a string path now
+      //       elem('encOutPath').value = folder;
+      //       elem('encOutPathDisplay').textContent = folder;
+      //       selectedFolderPath = folder;
+      //       return;
+      //     } catch (e) {
+      //       console.error('chooseFolder error', e);
+      //       alert('Gagal memilih folder: ' + (e.message || e));
+      //       return;
+      //     }
+      //   } else {
+      //     console.warn('electronAPI not available; this page may be opened in a normal browser.');
+      //     alert('Save dialog hanya tersedia di Electron desktop app. Dalam browser fallback, file akan didownload.');
+      //   }
+      // });
+
+      // async function chooseDestination(){
+      //   // Untuk Electron, contoh:
+      //   const { dialog } = require('electron').remote; // atau window.electronAPI tergantung setup
+      //   const result = await dialog.showOpenDialog({ properties: ['openDirectory'] });
+      //   if(result.canceled) return;
+      //   elem('encDestination').value = result.filePaths[0]; // simpan path di input
+      // }
+
+      // async function chooseDestination() {
+      //   const path = await window.electronAPI.chooseFolder();
+      //   if(path) document.getElementById('encDestination').value = path;
+      // }
+    </script>
+  </body>
+</html>

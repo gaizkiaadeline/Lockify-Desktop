@@ -1,0 +1,130 @@
+{% include 'navbar.html' %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — Lockify</title>
+
+  <style>
+    :root {
+      --bg: #0a0f24;
+      --card: #11182f;
+      --text: #e5e9f0;
+      --accent: #5a8fff;
+      --accent2: #4498ff;
+      --border: #1e2a47;
+    }
+
+    body {
+      margin:0;
+      background:var(--bg);
+      font-family:system-ui, sans-serif;
+      color:var(--text);
+      padding:28px;
+    }
+
+    .container {
+      width:95%;
+      max-width:1200px;
+      margin:40px auto;
+    }
+
+    h1 {
+      text-align:center;
+      margin-bottom:5px;
+      font-size:2.3rem;
+      font-weight:700;
+    }
+
+    p.subtitle {
+      text-align:center;
+      margin-bottom:40px;
+      font-size:1.05rem;
+      opacity:0.8;
+    }
+
+    .grid {
+      display:grid;
+      grid-template-columns:repeat(auto-fit, minmax(250px,1fr));
+      gap:25px;
+    }
+
+    .card {
+      background:var(--card);
+      padding:30px 20px;
+      border-radius:14px;
+      border:1px solid var(--border);
+      display:flex;
+      flex-direction:column;
+      justify-content:space-between;
+      transition:0.25s ease;
+      cursor:pointer;
+      min-height:180px;
+    }
+
+    .card:hover {
+      transform:translateY(-5px);
+      border-color:var(--accent);
+      box-shadow:0 0 20px rgba(90,143,255,0.25);
+    }
+
+    .card h2 {
+      margin:0 0 12px 0;
+      font-size:1.3rem;
+      color:var(--accent2);
+    }
+
+    .card p {
+      font-size:0.95rem;
+      line-height:1.4rem;
+      opacity:0.85;
+      flex-grow:1;
+    }
+
+    @media (max-width:600px){
+      .card {
+        min-height:160px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>All Your Encryption Tools in One Place</h1>
+  <p class="subtitle">Encrypt, decrypt, manage passwords, share securely, and check password strength. All in one place!</p>
+
+
+  <div class="grid">
+
+    <!-- Encrypt / Decrypt -->
+    <div class="card" onclick="location.href='/encryptor'">
+      <h2>🔐 Encrypt / Decrypt</h2>
+      <p>Securely encrypt and decrypt files using AES-256-GCM. Set expiration dates for sensitive files.</p>
+    </div>
+
+    <!-- Password Manager -->
+    <div class="card" onclick="location.href='/history'">
+      <h2>💼 Password Manager</h2>
+      <p>Store passwords safely along with detailed info from multiple files. Organize and manage all your credentials.</p>
+    </div>
+
+    <!-- Sharing Password -->
+    <div class="card" onclick="location.href='/shared'">
+      <h2>📤 Share Password</h2>
+      <p>Securely share selected passwords with other users while maintaining full control over access.
+      </p>
+    </div>
+
+    <!-- Password Strength Checker -->
+    <div class="card" onclick="location.href='/security'">
+      <h2>🛡️ Password Strength Checker</h2>
+      <p>Analyze passwords for strength, entropy, character diversity, and estimated brute-force time.</p>
+    </div>
+
+  </div>
+</div>
+
+</body>
+</html>

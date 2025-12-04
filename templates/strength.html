@@ -1,0 +1,688 @@
+{% include 'navbar.html' %}
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Brute‑Force Estimation Test</title>
+
+    <style>
+      select option {
+        color: black !important;
+      }
+
+      .wrap {
+        max-width: 900px;
+        margin: 0 auto;
+      }
+      input[type="password"],
+      select {
+        width: 100%;
+        padding: 12px;
+        margin-top: 8px;
+        border-radius: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        background: rgba(255, 255, 255, 0.02);
+        color: inherit;
+      }
+
+      .btn {
+        background: var(--accent1);
+        color: white;
+        border: none;
+        padding: 10px 14px;
+        border-radius: 10px;
+        font-weight: 700;
+        cursor: pointer;
+        margin-top: 12px;
+      }
+      .small {
+        color: var(--muted);
+        font-size: 13px;
+        margin-top: 6px;
+      }
+
+      /* aaaaaaa */
+      :root {
+        --bg: #071026;
+        --card: rgba(255, 255, 255, 0.03);
+        --accent1: #7c3aed;
+        --muted: #9aa4b2;
+        --green: #10b981;
+        --yellow: #f59e0b;
+        --red: #ef4444;
+        --blue: #3b82f6;
+      }
+      body {
+        margin: 0;
+        font-family: Inter, system-ui, Arial;
+        background: linear-gradient(180deg, var(--bg), #0b1220);
+        color: #e6eef8;
+        padding: 28px;
+      }
+      .wrap {
+        max-width: 1100px;
+        margin: 0 auto;
+      }
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 24px;
+      }
+      h1 {
+        margin: 0;
+        font-size: 20px;
+      }
+      a.btn-home {
+        color: #e6eef8;
+        text-decoration: none;
+        background: linear-gradient(90deg, var(--accent1), #4f46e5);
+        padding: 8px 12px;
+        border-radius: 10px;
+        font-weight: 700;
+      }
+
+      .card {
+        background: var(--card);
+        padding: 20px;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.02);
+        box-shadow: 0 8px 26px rgba(0, 0, 0, 0.6);
+      }
+      h3 {
+        margin-top: 0;
+      }
+      label {
+        display: block;
+        margin-top: 10px;
+        font-weight: 600;
+      }
+      input[type="file"],
+      input[type="password"],
+      button,
+      input[type="datetime-local"],
+      select {
+        width: 100%;
+        padding: 12px;
+        margin-top: 8px;
+        border-radius: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        background: rgba(255, 255, 255, 0.02);
+        color: inherit;
+      }
+      .input-inline {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      .gen-btn {
+        padding: 10px 12px;
+        border-radius: 8px;
+        background: #334155;
+        color: white;
+        border: none;
+        cursor: pointer;
+        font-weight: 700;
+      }
+
+      .primary {
+        background: linear-gradient(90deg, var(--accent1), #4f46e5);
+        color: white;
+        border: none;
+        padding: 12px;
+        border-radius: 10px;
+        font-weight: 700;
+        cursor: pointer;
+        margin-top: 14px;
+      }
+      .hint {
+        color: var(--muted);
+        font-size: 13px;
+        margin-top: 8px;
+      }
+
+      /* password strength bar */
+      .pw-strength {
+        margin-top: 8px;
+        display: flex;
+        gap: 12px;
+        align-items: center;
+      }
+      .strength-bar {
+        flex: 1;
+        height: 12px;
+        background: rgba(255, 255, 255, 0.06);
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.02);
+      }
+      .strength-level {
+        height: 100%;
+        width: 0%;
+        transition: width 0.25s ease;
+        background: linear-gradient(
+          90deg,
+          var(--red),
+          var(--yellow),
+          var(--green)
+        );
+      }
+      .strength-label {
+        min-width: 82px;
+        font-weight: 700;
+        font-size: 13px;
+        color: var(--muted);
+        text-align: right;
+      }
+
+      .strength-low {
+        background: var(--red) !important;
+      }
+      .strength-medium {
+        background: var(--yellow) !important;
+      }
+      .strength-high {
+        background: var(--green) !important;
+      }
+
+      /* info container */
+      .info-container {
+        margin-top: 30px;
+        background: var(--card);
+        border-radius: 12px;
+        padding: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.02);
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+      }
+      ul.types {
+        list-style: none;
+        padding: 0;
+        margin: 8px 0;
+        color: var(--muted);
+      }
+      ul.types li {
+        padding: 6px 0;
+        border-bottom: 1px dashed rgba(255, 255, 255, 0.06);
+      }
+      .small {
+        color: var(--muted);
+        font-size: 13px;
+        margin-top: 8px;
+      }
+
+      input[type="text"] {
+        width: 100%;
+        padding: 12px;
+        margin-top: 8px;
+        border-radius: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        background: rgba(255, 255, 255, 0.02);
+        color: inherit;
+        font-family: inherit;
+        font-size: 1rem;
+      }
+
+      /* placeholder sama persis */
+      input[type="text"]::placeholder {
+        color: rgba(255, 255, 255, 0.5);
+        opacity: 1; /* pastikan sama di semua browser */
+        font-family: inherit;
+        font-size: 1rem;
+      }
+
+      /* modal */
+      @keyframes spin {
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+      .btn-inline {
+        display: inline-block;
+        padding: 8px 12px;
+        border-radius: 8px;
+        cursor: pointer;
+        margin: 6px;
+        border: none;
+      }
+      .hidden {
+        display: none !important;
+      }
+
+      .mt-6 {
+        margin-top: 24px;
+      }
+
+      @media (max-width: 980px) {
+        .strength-label {
+          text-align: left;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="wrap">
+      <header>
+        <h1>🧪 Brute‑Force Estimation Test</h1>
+      </header>
+    </div>
+
+    <div class="wrap">
+      <!-- Brute-force tester card (baru) -->
+      <div class="card mt-6">
+        <!-- <h3>🧪 Uji Perkiraan Brute-Force</h3> -->
+        <label>Enter the password you want to test</label>
+        <div class="input-inline">
+          <input
+            id="bfPassword"
+            type="text"
+            placeholder="Enter your password"
+          />
+          <button id="genBfBtn" type="button" class="gen-btn">Generate</button>
+        </div>
+
+        <div class="pw-strength" aria-hidden="true" style="margin-top: 8px">
+          <div class="strength-bar" id="bfStrengthBar">
+            <div class="strength-level" id="bfStrengthLevel"></div>
+          </div>
+          <div class="strength-label" id="bfStrengthLabel">—</div>
+        </div>
+        <div
+          class="small"
+          id="bfStrengthHint"
+          style="margin-top: 6px; color: var(--muted)"
+        ></div>
+
+        <label>Guessing speed (guesses per second)</label>
+        <select
+          id="bfGps"
+          style="
+            margin-top: 8px;
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            background: rgba(255, 255, 255, 0.02);
+            color: inherit;
+          "
+        >
+          <option value="1000">1.0e3 = 1 thousand guesses/sec</option>
+          <option value="1000000">1.0e6 = 1 million guesses/sec</option>
+          <option value="1000000000" selected>
+            1.0e9 = 1 billion guesses/sec
+          </option>
+          <option value="1000000000000">1.0e12 = 1 trillion guesses/sec</option>
+        </select>
+        <div style="display: flex; gap: 8px; margin-top: 12px">
+          <button
+            id="testBruteBtn"
+            class="btn-inline"
+            style="
+              background: var(--accent1);
+              color: white;
+              border-radius: 8px;
+              padding: 10px 14px;
+            "
+          >
+            Brute‑Force Test
+          </button>
+          <button
+            id="analyzeBtn"
+            class="btn-inline"
+            style="
+              background: #334155;
+              color: white;
+              border-radius: 8px;
+              padding: 10px 14px;
+            "
+          >
+            Entropy Analysis
+          </button>
+        </div>
+        <div
+          id="bfResult"
+          class="small"
+          style="margin-top: 12px; color: var(--muted)"
+        ></div>
+      </div>
+    </div>
+
+    <script>
+      /* Utilities */
+      function elem(id) {
+        return document.getElementById(id);
+      }
+
+      /* --------------- Brute-force / entropy calculation (client-side) --------------- */
+      /* Estimate charset size by checking which character classes appear in the password */
+      function estimateCharsetSize(password) {
+        let size = 0;
+        const LOWER = /[a-z]/;
+        const UPPER = /[A-Z]/;
+        const DIGIT = /[0-9]/;
+        const SPACE = /[ \t\n\r]/;
+        const SYMBOL = /[^A-Za-z0-9 \t\n\r]/;
+
+        if (LOWER.test(password)) size += 26;
+        if (UPPER.test(password)) size += 26;
+        if (DIGIT.test(password)) size += 10;
+        if (SPACE.test(password)) size += 1;
+        if (SYMBOL.test(password)) {
+          // approx symbol set size (printable ASCII minus alnum and space): ~32
+          size += 32;
+        }
+
+        return Math.max(size, 1);
+      }
+
+      /* Calculate entropy in bits using common approximation: bits = length * log2(charset) */
+      function calculateEntropyBits(password) {
+        const charset = estimateCharsetSize(password);
+        const bits = password.length * Math.log2(charset);
+        return { bits, charset };
+      }
+
+      /* Map entropy bits to category and percent for bar */
+      function getStrengthCategory(bits) {
+        // thresholds (simple, practical):
+        // < 40 bits: low (weak)
+        // 40 - 60 bits: medium
+        // > 60 bits: high (strong)
+        if (!isFinite(bits) || bits <= 0)
+          return { label: "—", pct: 0, cls: "" };
+        if (bits < 40)
+          return {
+            label: "Weak",
+            pct: Math.min(100, Math.round((bits / 40) * 40)),
+            cls: "strength-low",
+          };
+        if (bits < 60)
+          return {
+            label: "Medium",
+            pct: 40 + Math.min(50, Math.round(((bits - 40) / 20) * 50)),
+            cls: "strength-medium",
+          };
+        return {
+          label: "Strong",
+          pct: 90 + Math.min(10, Math.round(((bits - 60) / 40) * 10)),
+          cls: "strength-high",
+        };
+      }
+
+      /* Update DOM for a given trio of elements */
+      function updateStrengthUI(inputEl, levelEl, labelEl, hintEl) {
+        const pw = inputEl.value || "";
+        const { bits, charset } = calculateEntropyBits(pw);
+        const cat = getStrengthCategory(bits);
+
+        levelEl.style.width = cat.pct + "%";
+        // reset classes then apply
+        levelEl.classList.remove(
+          "strength-low",
+          "strength-medium",
+          "strength-high"
+        );
+        if (cat.cls) levelEl.classList.add(cat.cls);
+        labelEl.textContent = cat.label === "—" ? "—" : `${cat.label}`;
+
+        if (!pw) {
+          hintEl.textContent = "";
+        } else {
+          // short suggestion
+          let suggestion = "";
+          if (bits < 28)
+            suggestion =
+              "Increase the password length & use a mix of uppercase letters, numbers, and symbols.";
+          else if (bits < 40)
+            suggestion = "Try adding more characters or symbols.";
+          else if (bits < 60)
+            suggestion = "Consider increasing the length for better security.";
+          else suggestion = "Great password!";
+          hintEl.textContent = `${suggestion} (charset est: ${charset} chars, len: ${pw.length})`;
+        }
+      }
+
+      /* Generate a strong password */
+      function generatePassword(length = 16) {
+        const lower = "abcdefghijklmnopqrstuvwxyz";
+        const upper = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        const digits = "0123456789";
+        const symbols = "!@#$%^&*()-_=+[]{};:,.<>/?~";
+        // ensure at least one of each category
+        let pw = "";
+        pw += upper[Math.floor(Math.random() * upper.length)];
+        pw += lower[Math.floor(Math.random() * lower.length)];
+        pw += digits[Math.floor(Math.random() * digits.length)];
+        pw += symbols[Math.floor(Math.random() * symbols.length)];
+        const all = lower + upper + digits + symbols;
+        for (let i = 4; i < length; i++) {
+          pw += all[Math.floor(Math.random() * all.length)];
+        }
+        // shuffle
+        pw = pw
+          .split("")
+          .sort(() => Math.random() - 0.5)
+          .join("");
+        return pw;
+      }
+
+      /* copy to clipboard with fallback */
+      async function copyToClipboard(text) {
+        try {
+          await navigator.clipboard.writeText(text);
+          return true;
+        } catch (e) {
+          // fallback
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.left = "-9999px";
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+            return true;
+          } catch (e2) {
+            document.body.removeChild(ta);
+            return false;
+          }
+        }
+      }
+
+      /* Hook inputs for live strength updates */
+      const bfPass = elem("bfPassword");
+      const bfLevel = elem("bfStrengthLevel");
+      const bfLabel = elem("bfStrengthLabel");
+      const bfHint = elem("bfStrengthHint");
+
+      [bfPass].forEach((input) => {
+        if (!input) return;
+        input.addEventListener("input", () => {
+          if (input === bfPass)
+            updateStrengthUI(bfPass, bfLevel, bfLabel, bfHint);
+        });
+      });
+
+      /* Generate buttons */
+      elem("genBfBtn").addEventListener("click", async () => {
+        const pw = generatePassword(20);
+        bfPass.value = pw;
+        updateStrengthUI(bfPass, bfLevel, bfLabel, bfHint);
+        const ok = await copyToClipboard(pw);
+        alert(
+          `Password generated and ${
+            ok ? "copied to clipboard" : "ready (copy failed)"
+          }:\n\n${pw}`
+        );
+      });
+
+      /* --------------- Brute-force / entropy calculation (client-side) --------------- */
+
+      /* Human-friendly format helpers (kept similar to sebelumnya) */
+      const SUFFIXES = [
+        "",
+        "thousand",
+        "million",
+        "billion",
+        "trillion",
+        "quadrillion",
+        "quintillion",
+        "sextillion",
+        "septillion",
+        "octillion",
+        "nonillion",
+        "decillion",
+      ];
+      function prettifyLargeNumberBySuffix(log10val) {
+        // Given log10(value), return string like "12.3 billion" or full integer with separators if small.
+        if (!isFinite(log10val)) return "∞";
+
+        // If value < 1e21 (~21 digits), we can safely compute the integer (JS supports up to ~1e21 precisely as integers for display)
+        if (log10val < 21) {
+          const full = Math.round(Math.pow(10, log10val));
+          return new Intl.NumberFormat().format(full);
+        }
+
+        // Otherwise use suffix groups (3-digit groups)
+        const exp = Math.floor(log10val);
+        const group = Math.floor(exp / 3);
+        const groupExp = group * 3;
+        const mantissa = Math.pow(10, log10val - groupExp);
+        const suffix = SUFFIXES[group] || `10^${groupExp}`;
+        return `${mantissa.toFixed(2)} ${suffix}`;
+      }
+
+      /* format combinations: from log10(total_combinations) -> human string without caret */
+      function formatCombinations(log10_total) {
+        if (!isFinite(log10_total)) return "Tak terhingga";
+        // small: show exact integer if <= 1e15 combos
+        if (log10_total < 15) {
+          const val = Math.round(Math.pow(10, log10_total));
+          return new Intl.NumberFormat().format(val) + " combinations";
+        }
+        // moderate/large: use suffix
+        const pretty = prettifyLargeNumberBySuffix(log10_total);
+        return `${pretty} combinations`;
+      }
+
+      /* formatTimeFromLog10: estimate human-readable time from log10(seconds) */
+      function formatTimeFromLog10(log10sec) {
+        if (!isFinite(log10sec)) return "Tak terhingga";
+        const secPerMinute = 60;
+        const secPerHour = 3600;
+        const secPerDay = 86400;
+        const secPerMonth = 30 * secPerDay;
+        const secPerYear = 31536000;
+
+        // if small enough (log10sec < 12 -> seconds < 1e12 ~ 31k years) we can compute exact seconds then break down
+        if (log10sec < 12) {
+          const seconds = Math.pow(10, log10sec);
+          if (seconds < secPerMinute) return `${seconds.toFixed(2)} second(s)`;
+          if (seconds < secPerHour)
+            return `${(seconds / secPerMinute).toFixed(
+              2
+            )} minute(s) (~${Math.floor(seconds)} sec)`;
+          if (seconds < secPerDay)
+            return `${(seconds / secPerHour).toFixed(2)} hour(s) (~${Math.floor(
+              seconds
+            )} sec)`;
+          if (seconds < secPerMonth)
+            return `${(seconds / secPerDay).toFixed(2)} day(s) (~${Math.floor(
+              seconds
+            )} sec)`;
+          if (seconds < secPerYear)
+            return `${(seconds / secPerMonth).toFixed(
+              2
+            )} month(s) (~${Math.floor(seconds)} sec)`;
+          const years = seconds / secPerYear;
+          if (years < 1000000) {
+            return `${new Intl.NumberFormat().format(
+              Math.round(years)
+            )} year(s) (~${Math.round(seconds)} sec)`;
+          }
+          const log10Years = Math.log10(years);
+          return `${prettifyLargeNumberBySuffix(log10Years)} year(s)`;
+        }
+        const log10SecPerYear = Math.log10(secPerYear);
+        const log10Years = log10sec - log10SecPerYear;
+        if (log10Years < 6) {
+          const years = Math.pow(10, log10Years);
+          if (years < 1) {
+            const months = years * 12;
+            if (months < 1) {
+              const days = years * 365;
+              return `${days.toFixed(2)} day(s) (~${Math.pow(
+                10,
+                log10sec
+              ).toFixed(0)} sec)`;
+            }
+            return `${months.toFixed(2)} month(s) (~${Math.round(
+              Math.pow(10, log10sec)
+            )} sec)`;
+          }
+          if (years < 1000000) {
+            return `${new Intl.NumberFormat().format(
+              Math.round(years)
+            )} year(s)`;
+          }
+        }
+        const yearsPretty = prettifyLargeNumberBySuffix(log10Years);
+        return `≈ ${yearsPretty} year(s)`;
+      }
+
+      /* Perform brute force estimation and entropy calculation */
+      function analyzePassword(password, gps) {
+        const length = password.length;
+        const charset = estimateCharsetSize(password);
+        const entropy_bits = length * Math.log2(charset);
+
+        const log10_of_2 = Math.log10(2);
+        const log10_total = entropy_bits * log10_of_2;
+
+        const log10_gps = Math.log10(gps);
+        const log10_seconds = log10_total - log10_gps;
+
+        return {
+          length,
+          charset,
+          entropy_bits,
+          log10_total,
+          log10_seconds,
+        };
+      }
+
+      /* UI handlers for brute-force */
+      elem("testBruteBtn").addEventListener("click", () => {
+        const pw = elem("bfPassword").value || "";
+        if (!pw) return alert("Masukkan password untuk diuji.");
+        const gps = Number(elem("bfGps").value) || 1e9;
+        const res = analyzePassword(pw, gps);
+
+        const combosNote = formatCombinations(res.log10_total);
+        const timeReadable = formatTimeFromLog10(res.log10_seconds);
+
+        elem("bfResult").innerHTML = `
+    <strong>Combos:</strong> ${combosNote} <br>
+    <strong>Est. time @ ${Number(
+      gps
+    ).toExponential()} guesses/sec:</strong> ${timeReadable}
+  `;
+      });
+
+      /* Entropy analyze button (quick view) */
+      elem("analyzeBtn").addEventListener("click", () => {
+        const pw = elem("bfPassword").value || "";
+        if (!pw) return alert("Masukkan password untuk dianalisis.");
+        const res = analyzePassword(pw, 1); // gps irrelevant for entropy
+
+        elem("bfResult").innerHTML = `
+    <strong>Length:</strong> ${res.length} &nbsp; | &nbsp;
+    <strong>Charset est:</strong> ${res.charset} chars &nbsp; | &nbsp;
+    <strong>Entropy:</strong> ${res.entropy_bits.toFixed(2)} bits <br>
+  `;
+      });
+    </script>
+  </body>
+</html>
