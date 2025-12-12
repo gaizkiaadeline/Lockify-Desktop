@@ -1,4 +1,6 @@
-{% include 'navbar.html' %}
+{% include 'navbar.html' %} {% if redirect %}
+<meta http-equiv="refresh" content="3;url=/login" />
+{% endif %}
 
 <style>
   :root {
@@ -34,6 +36,12 @@
 
   .register-alert {
     color: #ef4444;
+    text-align: center;
+    margin-bottom: 16px;
+    font-size: 14px;
+  }
+  .success {
+    color: greenyellow;
     text-align: center;
     margin-bottom: 16px;
     font-size: 14px;
@@ -132,6 +140,8 @@
 
   {% if error %}
   <p class="register-alert">{{ error }}</p>
+  {% endif %} {% if success %}
+  <div class="success">{{ success }}</div>
   {% endif %}
 
   <input
